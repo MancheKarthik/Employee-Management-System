@@ -1,0 +1,91 @@
+@baseUrl = http://localhost:5203
+
+### Login (do not commit a real password; paste yours only in this local file)
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "REPLACE_WITH_YOUR_USER_SECRETS_PASSWORD"
+}
+
+###
+@token = {{login.response.body.accessToken}}
+
+### Current user
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Dashboard statistics
+GET {{baseUrl}}/api/dashboard
+Authorization: Bearer {{token}}
+
+### All employees
+GET {{baseUrl}}/api/employees
+Authorization: Bearer {{token}}
+
+### Search + filters
+GET {{baseUrl}}/api/employees?search=priya&departmentId=1&isActive=true
+Authorization: Bearer {{token}}
+
+### One employee
+GET {{baseUrl}}/api/employees/1
+Authorization: Bearer {{token}}
+
+### Create employee
+POST {{baseUrl}}/api/employees
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "firstName": "Test",
+  "lastName": "User",
+  "email": "test.user@example.com",
+  "phone": "+91 90000 00000",
+  "gender": "Other",
+  "dateOfBirth": "1995-05-05",
+  "jobTitle": "QA Engineer",
+  "salary": 750000,
+  "hireDate": "2024-06-01",
+  "departmentId": 1,
+  "address": "Pune",
+  "isActive": true
+}
+
+### Create an employee login (admin only, role is always Employee)
+POST {{baseUrl}}/api/users/create-employee-account
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "employeeId": 1,
+  "email": "employee.login@example.com",
+  "initialPassword": "REPLACE_WITH_A_TEMPORARY_PASSWORD"
+}
+
+### Delete employee (replace 11 with a real id)
+DELETE {{baseUrl}}/api/employees/11
+Authorization: Bearer {{token}}
+
+### All departments
+GET {{baseUrl}}/api/departments
+Authorization: Bearer {{token}}
+
+### One department with its employees
+GET {{baseUrl}}/api/departments/1
+Authorization: Bearer {{token}}
+
+### Create department
+POST {{baseUrl}}/api/departments
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "departmentName": "Operations",
+  "description": "Keeps day-to-day business running."
+}
+
+### Delete department that still has employees (expect 409 Conflict)
+DELETE {{baseUrl}}/api/departments/1
+Authorization: Bearer {{token}}
