@@ -55,8 +55,8 @@ public class AuthController(IAuthService authService, IWebHostEnvironment enviro
         return Ok(await authService.GetCurrentUserAsync(User.GetUserId()));
     }
 
-    /// <summary>Expires the login cookie. The React app also forgets the user in memory.</summary>
-    [Authorize]
+    /// <summary>Expires the login cookie. Anonymous so a dead session can still be cleared.</summary>
+    [AllowAnonymous]
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public IActionResult Logout()
