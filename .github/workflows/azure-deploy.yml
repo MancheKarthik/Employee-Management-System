@@ -1,0 +1,88 @@
+
+name: Build and Deploy to Azure
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ems-production-deployment
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/employee-management-ui/package-lock.json
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install frontend dependencies
+        working-directory: frontend/employee-management-ui
+        run: npm ci
+
+      - name: Build React frontend
+        working-directory: frontend/employee-management-ui
+        env:
+          VITE_API_BASE_URL: /api
+        run: npm run build
+
+      - name: Copy React build into wwwroot
+        run: |
+          mkdir -p backend/EmployeeManagement.Api/wwwroot
+          cp -r frontend/employee-management-ui/dist/. backend/EmployeeManagement.Api/wwwroot/
+
+      - name: Restore .NET dependencies
+        run: dotnet restore backend/EmployeeManagement.Api/EmployeeManagement.Api.csproj
+
+      - name: Publish .NET application
+        run: |
+          dotnet publish backend/EmployeeManagement.Api/EmployeeManagement.Api.csproj \
+            --configuration Release \
+            --no-restore \
+            --output "${{ runner.temp }}/ems-publish"
+
+      - name: Create deployment ZIP
+        run: |
+          cd "${{ runner.temp }}/ems-publish"
+          zip -qr "${{ runner.temp }}/ems-deploy.zip" .
+
+      - name: Login to Azure using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to Azure App Service
+        run: |
+          az webapp deploy \
+            --resource-group employee-management-rg \
+            --name ems-learning-api \
+            --src-path "${{ runner.temp }}/ems-deploy.zip" \
+            --type zip \
+            --clean true \
+            --restart true
+
+      - name: Verify deployed website
+        run: |
+          curl --fail --retry 5 --retry-delay 10 \
+            https://ems-learning-api-c3bhgmfqbmgzdcc4.koreacentral-01.azurewebsites.net/
