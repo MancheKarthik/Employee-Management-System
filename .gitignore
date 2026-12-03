@@ -35,3 +35,6 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# ---------- Generated React production build ----------
+/backend/EmployeeManagement.Api/wwwroot/
