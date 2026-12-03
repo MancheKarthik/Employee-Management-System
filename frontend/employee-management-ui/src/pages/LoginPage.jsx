@@ -60,7 +60,7 @@ export default function LoginPage() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white">
             <Icon name="briefcase" className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">EmployeeHub-Azure</h1>
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">EmployeeHub-CI/CD Implemented</h1>
           <p className="mt-1 text-sm text-slate-500">Sign in to the employee management portal</p>
         </div>
 
