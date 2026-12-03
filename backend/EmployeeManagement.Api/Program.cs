@@ -149,6 +149,9 @@ else
     app.UseHttpsRedirection();
 }
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseCors(FrontendCorsPolicy);
 
 app.UseAuthentication();
@@ -157,6 +160,11 @@ app.UseAuthorization();
 app.UseMiddleware<CsrfProtectionMiddleware>();
 
 app.MapControllers();
+// Return 404 for unknown API endpoints.
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+
+// Serve React for client-side routes.
+app.MapFallbackToFile("index.html").AllowAnonymous();
 
 // Development-only. Production never creates a default admin, and the password is never logged.
 if (app.Environment.IsDevelopment())
